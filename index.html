@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Little Love Meter ♡</title>
+<style>
+:root{--pink:#ffacd0;--deep:#ee82b2;--pale:#fff1f8;--cream:#fffafd;--ink:#765268;--muted:#b18da3;--line:#f9dbea;--mint:#e8f8f1;--red:#fff1f5}
+*{box-sizing:border-box}body{margin:0;padding:18px 13px 48px;background:radial-gradient(circle at 12% 4%,#ffffff 0,transparent 30%),radial-gradient(circle at 90% 25%,#ffe2ef 0,transparent 34%),linear-gradient(145deg,#fff9fc,#ffedf5);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:760px;margin:auto}.hero{text-align:center;padding:20px 10px 14px}.sparkle{font-size:22px;letter-spacing:8px;color:var(--pink)}h1{font-size:clamp(27px,6vw,39px);margin:4px 0;color:var(--deep)}.subtitle{color:var(--muted);margin:0;font-size:14px}
+.card{animation:fadeUp .65s ease both;background:#ffffffed;border:1px solid var(--line);border-radius:25px;padding:19px;margin:14px 0;box-shadow:0 12px 32px #e9a6c31c;backdrop-filter:blur(8px)}
+.center{text-align:center}.pill{display:inline-block;background:var(--pale);border:1px solid #f9d8e5;border-radius:99px;padding:5px 12px;color:var(--deep);font-size:12px;font-weight:700}
+.tube{width:112px;height:270px;border:5px solid #f4a9c4;border-radius:35px 35px 23px 23px;padding:5px;margin:16px auto 8px;display:flex;align-items:end;overflow:hidden;background:linear-gradient(#fffafd,#fff2f7);box-shadow:inset 0 0 12px #f6c9d9;position:relative}
+.liquid{width:100%;height:0;border-radius:24px 24px 15px 15px;background:linear-gradient(0deg,#f46f9e,#ffb6d0);transition:height 1.15s cubic-bezier(.22,1,.36,1);position:relative}
+.liquid:before{content:"";position:absolute;top:9px;left:13px;width:17px;height:75%;border-radius:99px;background:#ffffff38}
+.percent{font-size:35px;font-weight:850;color:var(--deep);line-height:1.1}.scoreline{font-size:13px;color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:15px}button{font:inherit;font-weight:700;border:0;border-radius:15px;padding:12px 15px;cursor:pointer;transition:transform .22s ease,filter .25s ease,box-shadow .3s ease}button:active{transform:scale(.96);filter:saturate(1.12)}button:disabled{opacity:.45;cursor:not-allowed}.actions button{flex:1;min-width:145px}.pink{background:var(--deep);color:white}.mint{background:var(--mint);color:#318467}.rose{background:var(--red);color:#c35c75}.soft{background:var(--pale);border:1px solid var(--line);color:var(--deep)}.full{width:100%}
+h2{font-size:19px;margin:0 0 10px}.muted{font-size:13px;color:var(--muted);line-height:1.55}.question{font-weight:750;font-size:17px;margin:12px 0}.option{display:block;width:100%;text-align:left;margin:8px 0;background:#fff6fa;border:1px solid var(--line);color:var(--ink)}.option:focus,.option:hover{border-color:var(--pink);background:#ffedf4}.feedback{min-height:24px;color:var(--deep);font-weight:700;font-size:14px;margin-top:8px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #efc7d7;border-radius:13px;background:#fffafd;color:var(--ink);font:inherit;margin:5px 0 10px;outline:none}textarea{min-height:75px;resize:vertical}label{font-size:13px;font-weight:750}hr{border:0;border-top:1px solid var(--line);margin:17px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.admin-toggle{margin:22px auto 0;display:block;background:#fff;border:1px dashed #e7a8bf;color:#a96b84}.admin-panel{display:none}.admin-panel.open{display:block}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.qitem{background:#fff7fa;border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0}.qitem strong{display:block;margin-bottom:7px}.qitem .row button{padding:8px;font-size:13px}.tiny{font-size:12px;color:var(--muted)}.notice{background:#fff8e9;border:1px solid #f5e0b5;padding:10px 12px;border-radius:13px;color:#927343;font-size:12px;line-height:1.5}.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.option{transition:background .25s ease,border-color .25s ease,transform .25s ease,opacity .3s ease}.option:active{transform:scale(.985)}.feedback{animation:fadeUp .35s ease both}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main>
+<header class="hero"><div class="sparkle">✧ ˚ · ♡ · ˚ ✧</div><h1 id="siteTitle">Our Little Love Meter</h1><p class="subtitle" id="siteSubtitle">ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡</p></header>
+<section class="card center">
+<span class="pill" id="meterStatus">กำลังสะสมความสุข ♡</span>
+<div class="tube"><div class="liquid" id="liquid"></div></div>
+<div class="percent" id="percent">0%</div><div class="scoreline" id="scoreline">0 / 100 คะแนน</div>
+<p class="muted" id="moodStatus">วันนี้ยังไม่ได้บันทึกความรู้สึก</p>
+<p class="tiny">ตอบคำถามให้ถูก เพื่อเติมหลอดความสุขของเรา ♡</p>
+</section>
+<section class="card">
+<div class="row"><h2>🎀 คำถามของวันนี้</h2><span class="pill" id="remaining">เหลือ 3/3 ข้อ</span></div>
+<p class="muted">ตอบคำถามที่ตั้งไว้ ตอบถูกจะได้คะแนนเพิ่มเล็กน้อย ตอบผิดจะไม่ได้คะแนน</p>
+<div id="quiz"><p class="question" id="questionText">ยังไม่มีคำถามเลย ♡</p><div id="options"></div><div class="feedback" id="feedback"></div></div>
+</section>
+<button class="admin-toggle" id="adminToggle">⚙️ สำหรับแอดมิน · กดเพื่อเข้าสู่ระบบ</button>
+<section class="card admin-panel" id="adminPanel">
+<div class="admin-head"><h2>🔐 ห้องแอดมิน</h2><span class="pill">ตั้งค่าได้เอง</span></div>
+<div id="pinLogin"><p class="muted">กรอก PIN เพื่อแก้ไขหน้าเว็บ คำถาม และคะแนน</p><label>รหัส PIN</label><input id="pinInput" type="password" inputmode="numeric" placeholder="กรอก PIN แอดมิน"><button class="pink full" id="loginBtn">เข้าสู่ระบบ</button><p class="feedback" id="pinError"></p><p class="tiny">PIN เริ่มต้น: 2468 (เปลี่ยนได้หลังเข้าสู่ระบบ)</p></div>
+<div id="adminTools" class="hidden">
+<div class="row"><strong>ตั้งค่าหน้าเว็บ</strong><button class="soft" id="logoutBtn">ออกจากระบบ</button></div>
+<label>ชื่อหัวเว็บ</label><input id="editTitle">
+<label>ข้อความใต้หัวเว็บ</label><input id="editSubtitle">
+<div class="row"><div><label>คะแนนเมื่อกดสุขใจ</label><input id="happyPoints" type="number"></div><div><label>คะแนนเมื่อติดลบ</label><input id="sadPoints" type="number"></div></div>
+<div class="row"><div><label>คะแนนเมื่อตอบถูก</label><input id="correctPoints" type="number"></div><div><label>จำนวนคำถามต่อวัน</label><input id="dailyLimit" type="number" min="1" max="20"></div></div>
+<label>คะแนนที่ต้องใช้เพื่อให้หลอดเต็ม</label><input id="goalPoints" type="number" min="10">
+<button class="pink full" id="saveSettings">บันทึกการตั้งค่า</button>
+<hr><h2>💌 จัดการคำถาม</h2>
+<input type="hidden" id="editingId">
+<label>คำถาม</label><textarea id="newQuestion" placeholder="เช่น เราชอบอะไรที่สุด?"></textarea>
+<label>ตัวเลือก (กรอกให้ครบ 4 ข้อ)</label>
+<input class="answer" placeholder="ตัวเลือกที่ 1"><input class="answer" placeholder="ตัวเลือกที่ 2"><input class="answer" placeholder="ตัวเลือกที่ 3"><input class="answer" placeholder="ตัวเลือกที่ 4">
+<label>คำตอบที่ถูกต้อง</label><select id="correctAnswer"><option value="0">ตัวเลือกที่ 1</option><option value="1">ตัวเลือกที่ 2</option><option value="2">ตัวเลือกที่ 3</option><option value="3">ตัวเลือกที่ 4</option></select>
+<div class="row"><button class="pink" id="saveQuestion">＋ เพิ่มคำถาม</button><button class="soft" id="cancelEdit">ล้างฟอร์ม</button></div>
+<div id="questionManager"></div>
+<hr><h2>🧹 จัดการหลอด (เฉพาะแอดมิน)</h2>
+<p class="muted">วันที่รู้สึกพอใจหรือไม่พอใจ ให้แอดมินเป็นคนกดเพิ่ม–ลดคะแนนจากตรงนี้เท่านั้น</p>
+<div class="row"><button class="mint" id="adminHappy">♡ วันนี้ทำให้เราพอใจ เพิ่มคะแนน</button><button class="rose" id="adminSad">วันนี้ไม่พอใจ ลดคะแนน</button></div>
+<label>ปรับคะแนนปัจจุบัน</label><input id="manualScore" type="number"><div class="row"><button class="soft" id="saveScore">บันทึกคะแนน</button><button class="rose" id="resetDay">รีเซ็ตสิทธิ์วันนี้</button></div>
+<hr><h2>🔑 เปลี่ยน PIN แอดมิน</h2><label>PIN ใหม่ (อย่างน้อย 4 ตัว)</label><input id="newPin" type="password" inputmode="numeric" placeholder="ตั้ง PIN ใหม่"><button class="soft full" id="changePin">เปลี่ยน PIN</button>
+<p class="notice">ข้อมูลเก็บไว้ในเบราว์เซอร์ของอุปกรณ์นี้ หากเปิดเว็บคนละเครื่อง ข้อมูลจะไม่ซิงก์กัน และ PIN นี้เป็นการล็อกหน้าแอดมินเบื้องต้น ไม่ใช่ระบบรักษาความปลอดภัยสำหรับเว็บสาธารณะ</p>
+</div></section>
+<footer>made with little hearts ♡</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),day=()=>new Date().toLocaleDateString('en-CA');
+const defaultState={score:0,goal:100,title:'Our Little Love Meter',subtitle:'ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡',happy:10,sad:10,correct:3,limit:3,pin:'2468',questions:[],answered:0,lastDay:day(),moodDay:'',mood:''};
+let s;try{s={...defaultState,...JSON.parse(localStorage.getItem('littleMeter')||'{}')}}catch{s={...defaultState}}
+let logged=false;
+function persist(){localStorage.setItem('littleMeter',JSON.stringify(s));render()}
+let audioCtx;
+function tapSound(kind='tap'){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(kind==='correct'?660:kind==='wrong'?260:520,now);if(kind==='correct')osc.frequency.exponentialRampToValueAtTime(990,now+.13);else osc.frequency.exponentialRampToValueAtTime(kind==='wrong'?190:680,now+.07);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.2)}catch(e){}}
+function dayCheck(){if(s.lastDay!==day()){s.lastDay=day();s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){$('siteTitle').textContent=s.title;$('siteSubtitle').textContent=s.subtitle;let p=Math.max(0,Math.min(100,s.score/s.goal*100));$('liquid').style.height=p+'%';$('percent').textContent=Math.round(p)+'%';$('scoreline').textContent=s.score+' / '+s.goal+' คะแนน';$('meterStatus').textContent=p>=100?'หลอดเต็มแล้ว! ปลดล็อกความสุข ♡':'กำลังสะสมความสุข ♡';$('moodStatus').textContent=s.moodDay===day()?'วันนี้แอดมินบันทึกความรู้สึกแล้ว ♡':'หลอดเพิ่มจากคำตอบที่ถูก และแอดมินบันทึกความรู้สึกได้วันละ 1 ครั้ง';$('adminHappy').disabled=$('adminSad').disabled=s.moodDay===day();$('remaining').textContent='เหลือ '+Math.max(0,s.limit-s.answered)+'/'+s.limit+' ข้อ';renderQuiz();renderManager()}
+function renderQuiz(){$('options').innerHTML='';$('feedback').textContent='';if(s.answered>=s.limit){$('questionText').textContent='วันนี้ตอบครบแล้ว พรุ่งนี้มาเล่นกันใหม่นะ ♡';return}let q=s.questions.find(x=>!x.used);if(!q){$('questionText').textContent='ยังไม่มีคำถามที่พร้อมให้ตอบเลย ♡';return}$('questionText').textContent=q.q;q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='option';b.textContent=a;b.onclick=()=>{if(q.used||s.answered>=s.limit)return;tapSound(i===q.c?'correct':'wrong');q.used=true;s.answered++;if(i===q.c){s.score=Math.min(s.goal,s.score+s.correct);$('feedback').textContent='เก่งมาก! หลอดเพิ่มขึ้น '+s.correct+' คะแนน ♡'}else{$('feedback').textContent='ข้อนี้ยังไม่ถูกนะ ลองข้อถัดไปได้เลย ♡'}persist()};$('options').append(b)})}
+function renderManager(){$('questionManager').innerHTML='';s.questions.forEach((q,i)=>{let d=document.createElement('div');d.className='qitem';d.innerHTML='<strong>'+(i+1)+'. '+esc(q.q)+'</strong><div class="tiny">'+q.a.map(esc).join(' · ')+'</div><div class="row" style="margin-top:9px"><button class="soft" data-edit="'+i+'">แก้ไข</button><button class="rose" data-delete="'+i+'">ลบ</button></div>';$('questionManager').append(d)});$('questionManager').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editQuestion(+b.dataset.edit));$('questionManager').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('ลบคำถามนี้ใช่ไหม?')){s.questions.splice(+b.dataset.delete,1);persist()}})}
+$('adminHappy').onclick=()=>{if(s.moodDay===day())return;tapSound('correct');s.score=Math.min(s.goal,s.score+s.happy);s.moodDay=day();s.mood='happy';persist()};
+$('adminSad').onclick=()=>{if(s.moodDay===day())return;tapSound('tap');s.score=Math.max(0,s.score-s.sad);s.moodDay=day();s.mood='sad';persist()};
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.option')&&!['adminHappy','adminSad'].includes(e.target.closest('button').id))tapSound('tap')});
+$('adminToggle').onclick=()=>{$('adminPanel').classList.toggle('open');$('pinInput').focus()};
+$('loginBtn').onclick=()=>{if($('pinInput').value===s.pin){logged=true;$('pinLogin').classList.add('hidden');$('adminTools').classList.remove('hidden');loadSettings();$('pinError').textContent=''}else $('pinError').textContent='PIN ไม่ถูกต้อง ลองอีกครั้งนะ'};
+function loadSettings(){$('editTitle').value=s.title;$('editSubtitle').value=s.subtitle;$('happyPoints').value=s.happy;$('sadPoints').value=s.sad;$('correctPoints').value=s.correct;$('dailyLimit').value=s.limit;$('goalPoints').value=s.goal;$('manualScore').value=s.score}
+$('logoutBtn').onclick=()=>{logged=false;$('adminTools').classList.add('hidden');$('pinLogin').classList.remove('hidden');$('pinInput').value=''};
+$('saveSettings').onclick=()=>{s.title=$('editTitle').value.trim()||defaultState.title;s.subtitle=$('editSubtitle').value.trim();s.happy=Math.max(0,+$('happyPoints').value||0);s.sad=Math.max(0,+$('sadPoints').value||0);s.correct=Math.max(0,+$('correctPoints').value||0);s.limit=Math.max(1,Math.min(20,+$('dailyLimit').value||3));s.goal=Math.max(10,+$('goalPoints').value||100);s.score=Math.min(s.score,s.goal);persist();alert('บันทึกการตั้งค่าแล้ว ♡')};
+function clearForm(){$('editingId').value='';$('newQuestion').value='';document.querySelectorAll('.answer').forEach(x=>x.value='');$('correctAnswer').value='0';$('saveQuestion').textContent='＋ เพิ่มคำถาม'}
+$('cancelEdit').onclick=clearForm;
+$('saveQuestion').onclick=()=>{let q=$('newQuestion').value.trim(),a=[...document.querySelectorAll('.answer')].map(x=>x.value.trim());if(!q||a.some(x=>!x)){alert('กรอกคำถามและตัวเลือกให้ครบทั้ง 4 ข้อนะ');return}let id=$('editingId').value;if(id!==''){let old=s.questions[+id];s.questions[+id]={q,a,c:+$('correctAnswer').value,used:old.used||false}}else s.questions.push({q,a,c:+$('correctAnswer').value,used:false});clearForm();persist()};
+function editQuestion(i){let q=s.questions[i];$('editingId').value=i;$('newQuestion').value=q.q;document.querySelectorAll('.answer').forEach((x,j)=>x.value=q.a[j]||'');$('correctAnswer').value=q.c;$('saveQuestion').textContent='บันทึกการแก้ไข';$('newQuestion').scrollIntoView({behavior:'smooth',block:'center'})}
+$('saveScore').onclick=()=>{s.score=Math.max(0,Math.min(s.goal,+$('manualScore').value||0));persist();alert('อัปเดตคะแนนแล้ว ♡')};
+$('resetDay').onclick=()=>{if(confirm('รีเซ็ตสิทธิ์คำถามของวันนี้?')){s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}};
+$('changePin').onclick=()=>{let p=$('newPin').value.trim();if(p.length<4){alert('PIN ต้องมีอย่างน้อย 4 ตัว');return}s.pin=p;$('newPin').value='';persist();alert('เปลี่ยน PIN แล้ว ♡')};
+dayCheck();render();
+</script></body></html>
