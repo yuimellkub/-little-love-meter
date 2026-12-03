@@ -89,12 +89,15 @@ function initCloud(){
    cloudReady=true;
    if(doc.exists){
     const d=doc.data()||{};
+    const localQuestions=Array.isArray(s.questions)?s.questions:[];
+    const cloudHasQuestions=Array.isArray(d.questions);
     applyingCloud=true;
     ['score','goal','title','subtitle','happy','sad','correct','limit','questions','answered','lastDay','moodDay','mood'].forEach(k=>{if(d[k]!==undefined)s[k]=d[k]});
     if(!Array.isArray(s.questions))s.questions=[];
     localStorage.setItem('littleMeter',JSON.stringify(s));
     render();
     applyingCloud=false;
+    if(!cloudHasQuestions&&localQuestions.length)writeCloudScore();
    }else{writeCloudScore()}
    setCloudLabel('คะแนนและคำถามซิงก์แล้ว ♡');
   },err=>{console.error('Firestore sync:',err);setCloudLabel('ซิงก์ไม่ได้: '+(err.code||'ตรวจ Rules'))});
