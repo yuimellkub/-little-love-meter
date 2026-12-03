@@ -28,7 +28,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 <div class="tube"><div class="liquid" id="liquid"></div></div>
 <div class="percent" id="percent">0%</div><div class="scoreline" id="scoreline">0 / 100 คะแนน</div>
 <p class="muted" id="moodStatus">วันนี้ยังไม่ได้บันทึกความรู้สึก</p>
-<p class="tiny">ตอบคำถามให้ถูก เพื่อเติมหลอดความสุขของเรา ♡</p>
+<p class="tiny">ตอบคำถามให้ถูก เพื่อเติมหลอดความสุขของเรา ♡</p><p class="tiny" id="cloudStatus">กำลังเชื่อมต่อคะแนน...</p>
 </section>
 <section class="card">
 <div class="row"><h2>🎀 คำถามของวันนี้</h2><span class="pill" id="remaining">เหลือ 3/3 ข้อ</span></div>
@@ -64,12 +64,51 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 </div></section>
 <footer>made with little hearts ♡</footer>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig={
+ apiKey:"AIzaSyAZ5bx9sZXgU8rfaH3Wz5FP-SwswqkIvf0",
+ authDomain:"little-love-meter.firebaseapp.com",
+ projectId:"little-love-meter",
+ storageBucket:"little-love-meter.firebasestorage.app",
+ messagingSenderId:"827341204364",
+ appId:"1:827341204364:web:129c566a4589d60cd484a9"
+};
+let cloudDb=null,cloudReady=false,applyingCloud=false,cloudTimer=null;
+function setCloudLabel(t){const el=document.getElementById('cloudStatus');if(el)el.textContent=t}
+function initCloud(){
+ try{
+  if(!window.firebase){setCloudLabel('โหลดระบบซิงก์ไม่สำเร็จ');return}
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  cloudDb=firebase.firestore();
+  cloudDb.collection('shared').doc('meter').onSnapshot(doc=>{
+   cloudReady=true;
+   if(doc.exists&&typeof doc.data().score==='number'){
+    applyingCloud=true;
+    s.score=Math.max(0,Math.min(s.goal,doc.data().score));
+    localStorage.setItem('littleMeter',JSON.stringify(s));
+    render();
+    applyingCloud=false;
+   }else{writeCloudScore()}
+   setCloudLabel('คะแนนซิงก์แล้ว ♡');
+  },err=>{console.error('Firestore sync:',err);setCloudLabel('ซิงก์ไม่ได้: '+(err.code||'ตรวจ Rules'))});
+ }catch(e){console.error(e);setCloudLabel('เริ่มระบบซิงก์ไม่สำเร็จ')}
+}
+function writeCloudScore(){
+ if(!cloudDb||!cloudReady||applyingCloud)return;
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(()=>cloudDb.collection('shared').doc('meter').set({
+  score:s.score,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true}).then(()=>setCloudLabel('คะแนนซิงก์แล้ว ♡')).catch(err=>{
+  console.error('Firestore write:',err);setCloudLabel('บันทึกไม่ได้: '+(err.code||'ตรวจ Rules'))
+ }),180);
+}
 const $=id=>document.getElementById(id),day=()=>new Date().toLocaleDateString('en-CA');
 const defaultState={score:0,goal:100,title:'Our Little Love Meter',subtitle:'ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡',happy:10,sad:10,correct:3,limit:3,pin:'2468',questions:[],answered:0,lastDay:day(),moodDay:'',mood:''};
 let s;try{s={...defaultState,...JSON.parse(localStorage.getItem('littleMeter')||'{}')}}catch{s={...defaultState}}
 let logged=false;
-function persist(){localStorage.setItem('littleMeter',JSON.stringify(s));render()}
+function persist(){localStorage.setItem('littleMeter',JSON.stringify(s));render();writeCloudScore()}
 let audioCtx;
 function tapSound(kind='tap'){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(kind==='correct'?660:kind==='wrong'?260:520,now);if(kind==='correct')osc.frequency.exponentialRampToValueAtTime(990,now+.13);else osc.frequency.exponentialRampToValueAtTime(kind==='wrong'?190:680,now+.07);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.2)}catch(e){}}
 function dayCheck(){if(s.lastDay!==day()){s.lastDay=day();s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}}
@@ -92,5 +131,5 @@ function editQuestion(i){let q=s.questions[i];$('editingId').value=i;$('newQuest
 $('saveScore').onclick=()=>{s.score=Math.max(0,Math.min(s.goal,+$('manualScore').value||0));persist();alert('อัปเดตคะแนนแล้ว ♡')};
 $('resetDay').onclick=()=>{if(confirm('รีเซ็ตสิทธิ์คำถามของวันนี้?')){s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}};
 $('changePin').onclick=()=>{let p=$('newPin').value.trim();if(p.length<4){alert('PIN ต้องมีอย่างน้อย 4 ตัว');return}s.pin=p;$('newPin').value='';persist();alert('เปลี่ยน PIN แล้ว ♡')};
-dayCheck();render();
+dayCheck();render();initCloud();
 </script></body></html>
