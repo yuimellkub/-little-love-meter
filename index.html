@@ -20,7 +20,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}\n@keyframes softPop{0%{transform:scale(1)}38%{transform:scale(1.045) translateY(-2px)}70%{transform:scale(.985)}100%{transform:scale(1)}}\nbutton{transform-origin:center;will-change:transform}button:active{animation:softPop .32s ease}button:hover:not(:disabled){box-shadow:0 5px 14px #e99cbd30}
 .option{transition:background .25s ease,border-color .25s ease,transform .25s ease,opacity .3s ease}.option:active{transform:scale(.985)}.feedback{animation:fadeUp .35s ease both}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style></head>
+</style><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
 <body><main>
 <header class="hero"><div class="sparkle">✧ ˚ · ♡ · ˚ ✧</div><h1 id="siteTitle">Our Little Love Meter</h1><p class="subtitle" id="siteSubtitle">ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡</p></header>
 <section class="card center">
@@ -131,5 +134,5 @@ function editQuestion(i){let q=s.questions[i];$('editingId').value=i;$('newQuest
 $('saveScore').onclick=()=>{s.score=Math.max(0,Math.min(s.goal,+$('manualScore').value||0));persist();alert('อัปเดตคะแนนแล้ว ♡')};
 $('resetDay').onclick=()=>{if(confirm('รีเซ็ตสิทธิ์คำถามของวันนี้?')){s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}};
 $('changePin').onclick=()=>{let p=$('newPin').value.trim();if(p.length<4){alert('PIN ต้องมีอย่างน้อย 4 ตัว');return}s.pin=p;$('newPin').value='';persist();alert('เปลี่ยน PIN แล้ว ♡')};
-dayCheck();render();initCloud();
+dayCheck();render();startCloudSync();initCloud();
 </script></body></html>
