@@ -87,14 +87,16 @@ function initCloud(){
   cloudDb=firebase.firestore();
   cloudDb.collection('shared').doc('meter').onSnapshot(doc=>{
    cloudReady=true;
-   if(doc.exists&&typeof doc.data().score==='number'){
+   if(doc.exists){
+    const d=doc.data()||{};
     applyingCloud=true;
-    s.score=Math.max(0,Math.min(s.goal,doc.data().score));
+    ['score','goal','title','subtitle','happy','sad','correct','limit','questions','answered','lastDay','moodDay','mood'].forEach(k=>{if(d[k]!==undefined)s[k]=d[k]});
+    if(!Array.isArray(s.questions))s.questions=[];
     localStorage.setItem('littleMeter',JSON.stringify(s));
     render();
     applyingCloud=false;
    }else{writeCloudScore()}
-   setCloudLabel('คะแนนซิงก์แล้ว ♡');
+   setCloudLabel('คะแนนและคำถามซิงก์แล้ว ♡');
   },err=>{console.error('Firestore sync:',err);setCloudLabel('ซิงก์ไม่ได้: '+(err.code||'ตรวจ Rules'))});
  }catch(e){console.error(e);setCloudLabel('เริ่มระบบซิงก์ไม่สำเร็จ')}
 }
@@ -102,7 +104,7 @@ function writeCloudScore(){
  if(!cloudDb||!cloudReady||applyingCloud)return;
  clearTimeout(cloudTimer);
  cloudTimer=setTimeout(()=>cloudDb.collection('shared').doc('meter').set({
-  score:s.score,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  score:s.score,goal:s.goal,title:s.title,subtitle:s.subtitle,happy:s.happy,sad:s.sad,correct:s.correct,limit:s.limit,questions:s.questions,answered:s.answered,lastDay:s.lastDay,moodDay:s.moodDay,mood:s.mood,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
  },{merge:true}).then(()=>setCloudLabel('คะแนนซิงก์แล้ว ♡')).catch(err=>{
   console.error('Firestore write:',err);setCloudLabel('บันทึกไม่ได้: '+(err.code||'ตรวจ Rules'))
  }),180);
