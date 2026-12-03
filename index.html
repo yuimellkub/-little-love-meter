@@ -134,5 +134,5 @@ function editQuestion(i){let q=s.questions[i];$('editingId').value=i;$('newQuest
 $('saveScore').onclick=()=>{s.score=Math.max(0,Math.min(s.goal,+$('manualScore').value||0));persist();alert('อัปเดตคะแนนแล้ว ♡')};
 $('resetDay').onclick=()=>{if(confirm('รีเซ็ตสิทธิ์คำถามของวันนี้?')){s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}};
 $('changePin').onclick=()=>{let p=$('newPin').value.trim();if(p.length<4){alert('PIN ต้องมีอย่างน้อย 4 ตัว');return}s.pin=p;$('newPin').value='';persist();alert('เปลี่ยน PIN แล้ว ♡')};
-dayCheck();render();startCloudSync();initCloud();
+dayCheck();render();initCloud();
 </script></body></html>
