@@ -6,7 +6,8 @@
 <style>
 :root{--pink:#ffacd0;--deep:#ee82b2;--pale:#fff1f8;--cream:#fffafd;--ink:#765268;--muted:#b18da3;--line:#f9dbea;--mint:#e8f8f1;--red:#fff1f5}
 *{box-sizing:border-box}body{margin:0;padding:18px 13px 48px;background:radial-gradient(circle at 12% 4%,#ffffff 0,transparent 30%),radial-gradient(circle at 90% 25%,#ffe2ef 0,transparent 34%),linear-gradient(145deg,#fff9fc,#ffedf5);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-main{max-width:760px;margin:auto}.hero{text-align:center;padding:20px 10px 14px}.sparkle{font-size:22px;letter-spacing:8px;color:var(--pink)}h1{font-size:clamp(27px,6vw,39px);margin:4px 0;color:var(--deep)}.subtitle{color:var(--muted);margin:0;font-size:14px}
+main{max-width:760px;margin:auto}.hero{text-align:center;padding:20px 10px 14px}
+.music-control{margin:15px auto 0;max-width:340px}.music-button{border:1px solid var(--line);border-radius:99px;padding:10px 18px;box-shadow:0 5px 16px #e99cbd20}.music-caption{font-size:11px;color:var(--muted);margin:7px 0 0}.music-player-wrap{width:min(100%,280px);margin:12px auto 0;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #76526818;display:none}.music-player-wrap.show{display:block}#loveMusicPlayer{width:100%;aspect-ratio:16/9}#loveMusicPlayer iframe{width:100%;height:100%;border:0;display:block}.sparkle{font-size:22px;letter-spacing:8px;color:var(--pink)}h1{font-size:clamp(27px,6vw,39px);margin:4px 0;color:var(--deep)}.subtitle{color:var(--muted);margin:0;font-size:14px}
 .card{animation:fadeUp .65s ease both;background:#ffffffed;border:1px solid var(--line);border-radius:25px;padding:19px;margin:14px 0;box-shadow:0 12px 32px #e9a6c31c;backdrop-filter:blur(8px)}
 .center{text-align:center}.pill{display:inline-block;background:var(--pale);border:1px solid #f9d8e5;border-radius:99px;padding:5px 12px;color:var(--deep);font-size:12px;font-weight:700}
 .tube{width:112px;height:270px;border:5px solid #f4a9c4;border-radius:35px 35px 23px 23px;padding:5px;margin:16px auto 8px;display:flex;align-items:end;overflow:hidden;background:linear-gradient(#fffafd,#fff2f7);box-shadow:inset 0 0 12px #f6c9d9;position:relative}
@@ -25,7 +26,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}.resu
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body><main>
-<header class="hero"><div class="sparkle">✧ ˚ · ♡ · ˚ ✧</div><h1 id="siteTitle">Our Little Love Meter</h1><p class="subtitle" id="siteSubtitle">ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡</p></header>
+<header class="hero"><div class="sparkle">✧ ˚ · ♡ · ˚ ✧</div><h1 id="siteTitle">Our Little Love Meter</h1><p class="subtitle" id="siteSubtitle">ตอบถูกแล้วหลอดจะค่อย ๆ เพิ่มขึ้น ♡</p>
+<div class="music-control">
+  <button class="soft music-button" id="musicToggle" type="button">♫ เปิดเพลง love. — wave to earth</button>
+  <p class="music-caption" id="musicCaption">กดเปิดเพลงคลอเบา ๆ ระหว่างเล่น ♡</p>
+  <div class="music-player-wrap" id="musicPlayerWrap" aria-label="เครื่องเล่นเพลง love."><div id="loveMusicPlayer"></div></div>
+</div></header>
 <section class="card center">
 <span class="pill" id="meterStatus">กำลังสะสมความสุข ♡</span>
 <div class="tube"><div class="liquid" id="liquid"></div></div>
@@ -118,6 +124,12 @@ let s;try{s={...defaultState,...JSON.parse(localStorage.getItem('littleMeter')||
 let logged=false;
 function persist(){localStorage.setItem('littleMeter',JSON.stringify(s));render();writeCloudScore()}
 let audioCtx;
+let lovePlayer=null,musicPlaying=false,musicApiReady=false;
+function setMusicButton(){const b=$('musicToggle');if(!b)return;b.textContent=musicPlaying?'♫ ปิดเพลง':'♫ เปิดเพลง love. — wave to earth';$('musicCaption').textContent=musicPlaying?'กำลังเล่น love. — wave to earth ♡':'กดเปิดเพลงคลอเบา ๆ ระหว่างเล่น ♡'}
+function onYouTubeIframeAPIReady(){musicApiReady=true;lovePlayer=new YT.Player('loveMusicPlayer',{videoId:'Q49pnA4jsp8',playerVars:{playsinline:1,controls:0,rel:0,modestbranding:1},events:{onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){musicPlaying=true;setMusicButton()}else if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED){musicPlaying=false;setMusicButton()}}}})}
+$('musicToggle').onclick=()=>{if(!musicApiReady||!lovePlayer||typeof lovePlayer.playVideo!=='function'){$('musicCaption').textContent='กำลังโหลดเพลง… ลองกดอีกครั้งในอีกสักครู่นะ';return}if(musicPlaying){lovePlayer.pauseVideo()}else{$('musicPlayerWrap').classList.add('show');lovePlayer.playVideo()}};
+(function loadYouTubeApi(){const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag)})();
+
 function tapSound(kind='tap'){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(kind==='correct'?660:kind==='wrong'?260:520,now);if(kind==='correct')osc.frequency.exponentialRampToValueAtTime(990,now+.13);else osc.frequency.exponentialRampToValueAtTime(kind==='wrong'?190:680,now+.07);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.19);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.2)}catch(e){}}
 function dayCheck(){if(s.lastDay!==day()){s.lastDay=day();s.answered=0;s.moodDay='';s.mood='';s.questions.forEach(q=>q.used=false);persist()}}
 function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
